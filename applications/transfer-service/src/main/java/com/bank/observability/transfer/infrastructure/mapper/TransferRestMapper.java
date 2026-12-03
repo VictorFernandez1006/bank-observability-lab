@@ -10,39 +10,40 @@ import org.mapstruct.Named;
 
 import java.math.BigDecimal;
 
-@Mapper(componentModel = "cdi")
+@Mapper(
+        componentModel = "cdi",
+        imports = BigDecimal.class
+)
 public interface TransferRestMapper {
 
+    @Mapping(target = "sourceAccountId", source = "request.sourceAccountId")
+    @Mapping(target = "destinationAccountId", source = "request.destinationAccountId")
     @Mapping(
             target = "amount",
-            source = "request.amount",
-            qualifiedByName = "toBigDecimal"
+            expression = "java(new BigDecimal(request.getAmount()))"
     )
     @Mapping(
             target = "currency",
-            expression = "java(request.getCurrency() == null ? null : request.getCurrency().toString())"
+            expression = "java(request.getCurrency().value())"
     )
+    @Mapping(target = "idempotencyKey", source = "idempotencyKey")
+    CreateTransferCommand toCommand(
+            CreateTransferRequest request,
+            String idempotencyKey
+    );
+
+    @Mapping(target = "transferId", source = "result.transferId")
     @Mapping(
-            target = "idempotencyKey",
-            source = "idempotencyKey"
+            target = "status",
+            expression = "java(TransferResponse.StatusEnum.fromValue(result.status()))"
     )
-    CreateTransferCommand toCommand(CreateTransferRequest request, String idempotencyKey);
-
-
     @Mapping(
             target = "amount",
-            source = "amount",
-            qualifiedByName = "toAmountString"
+            expression = "java(result.amount().toPlainString())"
+    )
+    @Mapping(
+            target = "currency",
+            expression = "java(TransferResponse.CurrencyEnum.fromValue(result.currency()))"
     )
     TransferResponse toResponse(TransferResult result);
-
-    @Named("toBigDecimal")
-    default BigDecimal toBigDecimal(String amount) {
-        return amount == null ? null : new BigDecimal(amount);
-    }
-
-    @Named("toAmountString")
-    default String toAmountString(BigDecimal amount){
-        return amount == null ? null : amount.toPlainString();
-    }
 }
