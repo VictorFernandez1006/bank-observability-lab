@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.bank.observability</groupId>
+    <artifactId>bank-observability-lab</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>applications/transfer-service</module>
+    </modules>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <quarkus.platform.group-id>
+            io.quarkus.platform
+        </quarkus.platform.group-id>
+        <quarkus.platform.artifact-id>
+            quarkus-bom
+        </quarkus.platform.artifact-id>
+        <quarkus.platform.version>4.0.1</quarkus.platform.version>
+
+        <openapi-generator.version>7.28.0</openapi-generator.version>
+        <mapstruct.version>1.6.3</mapstruct.version>
+
+        <compiler-plugin.version>3.14.1</compiler-plugin.version>
+        <surefire-plugin.version>3.5.4</surefire-plugin.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>${quarkus.platform.group-id}</groupId>
+                <artifactId>${quarkus.platform.artifact-id}</artifactId>
+                <version>${quarkus.platform.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>io.quarkus.platform</groupId>
+                    <artifactId>quarkus-maven-plugin</artifactId>
+                    <version>${quarkus.platform.version}</version>
+                    <extensions>true</extensions>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${compiler-plugin.version}</version>
+                    <configuration>
+                        <release>21</release>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.mapstruct</groupId>
+                                <artifactId>mapstruct-processor</artifactId>
+                                <version>${mapstruct.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                    </configuration>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${surefire-plugin.version}</version>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.openapitools</groupId>
+                    <artifactId>openapi-generator-maven-plugin</artifactId>
+                    <version>${openapi-generator.version}</version>
+
+                    <executions>
+                        <execution>
+                            <id>generate-transfer-api</id>
+                            <phase>generate-sources</phase>
+                            <goals>
+                                <goal>generate</goal>
+                            </goals>
+                            <configuration>
+
+                                <!-- Contract -->
+                                <inputSpec>
+                                    ${project.basedir}/../../contracts/transfer-service/openapi.yaml
+                                </inputSpec>
+
+                                <!-- Generator -->
+                                <generatorName>jaxrs-spec</generatorName>
+
+                                <!-- Output -->
+                                <output>
+                                    ${project.build.directory}/generated-sources/openapi
+                                </output>
+
+                                <!-- Packages -->
+                                <apiPackage>
+                                    com.bank.observability.transfer.infrastructure.adapter.input.generated.api
+                                </apiPackage>
+
+                                <modelPackage>
+                                    com.bank.observability.transfer.infrastructure.adapter.input.generated.model
+                                </modelPackage>
+
+                                <invokerPackage>
+                                    com.bank.observability.transfer.infrastructure.adapter.input.generated
+                                </invokerPackage>
+
+                                <!-- Generation options -->
+                                <configOptions>
+                                    <library>quarkus</library>
+                                    <interfaceOnly>true</interfaceOnly>
+                                    <useJakartaEe>true</useJakartaEe>
+                                    <useMicroProfileOpenAPIAnnotations>true</useMicroProfileOpenAPIAnnotations>
+                                    <useSwaggerAnnotations>false</useSwaggerAnnotations>
+                                    <returnResponse>true</returnResponse>
+                                    <dateLibrary>java8</dateLibrary>
+                                    <sourceFolder>src/main/java</sourceFolder>
+                                </configOptions>
+
+                                <generateApiTests>false</generateApiTests>
+                                <generateModelTests>false</generateModelTests>
+                                <generateApiDocumentation>false</generateApiDocumentation>
+                                <generateModelDocumentation>false</generateModelDocumentation>
+                                <generateSupportingFiles>false</generateSupportingFiles>
+
+                                <addCompileSourceRoot>true</addCompileSourceRoot>
+                                <skipValidateSpec>false</skipValidateSpec>
+
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+</project>

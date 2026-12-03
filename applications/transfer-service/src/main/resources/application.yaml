@@ -1,0 +1,27 @@
+quarkus:
+  application:
+    name: transfer-service
+
+  http:
+    port: 8081
+
+  swagger-ui:
+    always-included: true
+
+  log:
+    level: INFO
+
+  "%dev":
+    quarkus:
+      log:
+        level: DEBUG
+
+  "%test":
+    quarkus:
+      log:
+        level: INFO
+
+  "%prod":
+    quarkus:
+      log:
+        level: INFO

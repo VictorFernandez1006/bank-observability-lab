@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/bank-observability-lab.iml" filepath="$PROJECT_DIR$/.idea/bank-observability-lab.iml" />
+      <module fileurl="file://$PROJECT_DIR$/applications/transfer-service/transfer-service.iml" filepath="$PROJECT_DIR$/applications/transfer-service/transfer-service.iml" />
     </modules>
   </component>
 </project>
