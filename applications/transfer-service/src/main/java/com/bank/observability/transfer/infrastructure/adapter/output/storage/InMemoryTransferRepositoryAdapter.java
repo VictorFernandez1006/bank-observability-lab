@@ -18,6 +18,14 @@ public class InMemoryTransferRepositoryAdapter implements TransferRepository {
     }
 
     @Override
+    public Optional<Transfer> findByTransferId(String transferId) {
+        return transfers.values()
+                .stream()
+                .filter(transfer -> transfer.transferId().equals(transferId))
+                .findFirst();
+    }
+
+    @Override
     public Transfer save(Transfer transfer, String idempotencyKey) {
         return transfers.putIfAbsent(idempotencyKey, transfer) == null
                 ? transfer

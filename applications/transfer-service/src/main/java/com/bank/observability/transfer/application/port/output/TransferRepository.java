@@ -7,5 +7,6 @@ import java.util.Optional;
 public interface TransferRepository {
 
     Optional<Transfer> findByIdempotencyKey(String idempotencyKey);
+    Optional <Transfer> findByTransferId(String transferId);
     Transfer save(Transfer transfer, String idempotencyKey);
 }

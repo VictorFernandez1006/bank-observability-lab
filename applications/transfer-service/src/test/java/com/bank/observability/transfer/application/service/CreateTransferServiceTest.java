@@ -106,6 +106,14 @@ public class CreateTransferServiceTest {
         }
 
         @Override
+        public Optional<Transfer> findByTransferId(String transferId) {
+            return transfers.values()
+                    .stream()
+                    .filter(transfer -> transfer.transferId().equals(transferId))
+                    .findFirst();
+        }
+
+        @Override
         public Transfer save(Transfer transfer, String idempotencyKey) {
             return transfers.computeIfAbsent(idempotencyKey, ignored -> transfer);
         }
